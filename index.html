@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <!-- Заголовок вкладки в браузере и предпросмотре ссылки в мессенджерах -->
+    <title>Письмо для Ясминке</title>
+    <meta name="description" content="Личное письмо, запечатанное при свечах">
+
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Романтичные кириллические шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Marck+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --line-height: clamp(32px, 5vw, 38px);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #060507;
+            color: #2b211b;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        /* Мягкое теплое свечение свечи на черном фоне */
+        .candle-aura {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: min(940px, 140vw);
+            height: min(940px, 140vh);
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle,
+                    rgba(218, 138, 76, 0.16) 0%,
+                    rgba(148, 48, 62, 0.07) 42%,
+                    rgba(6, 5, 7, 0) 72%);
+            pointer-events: none;
+            z-index: 1;
+            animation: candleFlicker 7.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes candleFlicker {
+            0% {
+                transform: translate(-50%, -50%) scale(0.96);
+                opacity: 0.84;
+            }
+
+            35% {
+                transform: translate(-49.5%, -50.4%) scale(1.02);
+                opacity: 1;
+            }
+
+            70% {
+                transform: translate(-50.4%, -49.6%) scale(0.99);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1.03);
+                opacity: 1;
+            }
+        }
+
+        /* Холст для парящих золотистых огоньков */
+        #embers-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Текстура хлопковой бумаги (общая для конверта и листа) */
+        .paper-grain {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            border-radius: inherit;
+            opacity: 0.42;
+            mix-blend-mode: multiply;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.22'/%3E%3C/svg%3E");
+        }
+
+        /* =========================================================
+           ЭКРАН 1: ЗАПЕЧАТАННЫЙ КОНВЕРТ (Появляется при открытии ссылки)
+           ========================================================= */
+        .envelope-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.85s ease, visibility 0.85s ease;
+        }
+
+        .envelope-stage.is-opened {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-card {
+            position: relative;
+            width: 92vw;
+            max-width: 520px;
+            min-height: clamp(290px, 46vw, 355px);
+            background-color: #f8f1e4;
+            color: #2b211b;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: clamp(24px, 5vw, 38px);
+            box-shadow:
+                0 35px 85px rgba(0, 0, 0, 0.96),
+                0 0 65px rgba(212, 134, 82, 0.14),
+                inset 0 0 65px rgba(112, 72, 38, 0.14);
+            overflow: hidden;
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: envelopeFloat 6s ease-in-out infinite alternate;
+        }
+
+        .envelope-stage.is-opened .envelope-card {
+            transform: scale(1.06) translateY(-16px);
+        }
+
+        @keyframes envelopeFloat {
+            0% {
+                transform: translateY(0px);
+            }
+
+            100% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* Верхний треугольный клапан конверта */
+        .envelope-flap-shadow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 55%;
+            background: rgba(56, 30, 14, 0.09);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            pointer-events: none;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 53.5%;
+            background: linear-gradient(180deg, #f3e8d6 0%, #fbf6ec 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            pointer-events: none;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: top center;
+        }
+
+        .envelope-stage.is-opened .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        /* Тонкая винтажная рамка на конверте */
+        .envelope-border {
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(115, 68, 48, 0.16);
+            pointer-events: none;
+            border-radius: 2px;
+        }
+
+        /* Интерактивная сургучная печать на конверте */
+        .wax-seal-trigger {
+            position: relative;
+            z-index: 20;
+            width: clamp(82px, 16vw, 102px);
+            height: clamp(82px, 16vw, 102px);
+            padding: 0;
+            margin: 8px 0 12px;
+            border: none;
+            background: transparent;
+            border-radius: 50%;
+            cursor: pointer;
+            filter: drop-shadow(0 12px 20px rgba(48, 6, 12, 0.55));
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
+            animation: sealPulse 3.2s ease-in-out infinite;
+        }
+
+        .wax-seal-trigger:hover {
+            transform: scale(1.08) rotate(-4deg);
+            filter: drop-shadow(0 14px 24px rgba(145, 24, 42, 0.65));
+        }
+
+        .wax-seal-trigger:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes sealPulse {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 10px 18px rgba(48, 6, 12, 0.52));
+            }
+
+            50% {
+                filter: drop-shadow(0 12px 26px rgba(168, 34, 52, 0.62));
+            }
+        }
+
+        /* =========================================================
+           ЭКРАН 2: РАСКРЫТЫЙ ЛИСТ С ПИСЬМОМ
+           ========================================================= */
+        .letter-stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(20px, 5vw, 56px) clamp(12px, 3vw, 24px);
+            opacity: 0;
+            transform: translateY(22px) scale(0.98);
+            transition: opacity 0.95s ease 0.25s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+            pointer-events: none;
+        }
+
+        .letter-stage.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Лист хлопковой бумаги */
+        .love-paper {
+            position: relative;
+            width: 92vw;
+            max-width: 680px;
+            background-color: #fbf7ef;
+            color: #2b211b;
+            padding: clamp(32px, 6.5vw, 66px) clamp(24px, 7vw, 68px) clamp(76px, 11vw, 98px);
+            border-radius: 3px;
+            box-shadow:
+                0 32px 75px -10px rgba(0, 0, 0, 0.96),
+                0 0 60px rgba(214, 146, 92, 0.1),
+                inset 0 0 65px rgba(105, 68, 36, 0.08);
+        }
+
+        .paper-frame {
+            position: absolute;
+            inset: clamp(10px, 2vw, 18px);
+            border: 1px solid rgba(110, 66, 48, 0.14);
+            pointer-events: none;
+            border-radius: 1px;
+        }
+
+        /* Угловые винтажные орнаменты */
+        .corner-flourish {
+            position: absolute;
+            width: clamp(34px, 6vw, 52px);
+            height: clamp(34px, 6vw, 52px);
+            opacity: 0.28;
+            pointer-events: none;
+            color: #8c4a4a;
+        }
+
+        .corner-tl {
+            top: clamp(14px, 2.5vw, 22px);
+            left: clamp(14px, 2.5vw, 22px);
+        }
+
+        .corner-tr {
+            top: clamp(14px, 2.5vw, 22px);
+            right: clamp(14px, 2.5vw, 22px);
+            transform: scaleX(-1);
+        }
+
+        .corner-bl {
+            bottom: clamp(14px, 2.5vw, 22px);
+            left: clamp(14px, 2.5vw, 22px);
+            transform: scaleY(-1);
+        }
+
+        .corner-br {
+            bottom: clamp(14px, 2.5vw, 22px);
+            right: clamp(14px, 2.5vw, 22px);
+            transform: scale(-1, -1);
+        }
+
+        /* Типографика письма */
+        .letter-date {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(15px, 2.1vw, 18px);
+            text-align: right;
+            color: #6b5346;
+            margin-bottom: clamp(20px, 4vw, 32px);
+        }
+
+        .letter-greeting {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(21px, 3.3vw, 28px);
+            color: #241914;
+            margin-bottom: clamp(18px, 3vw, 26px);
+            line-height: 1.35;
+        }
+
+        .letter-body {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(19px, 2.7vw, 23px);
+            font-weight: 500;
+            line-height: 1.72;
+            color: #2b211b;
+        }
+
+        .letter-body p {
+            margin: 0 0 1.15em 0;
+            text-indent: 1.4em;
+        }
+
+        .letter-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Подпись внизу листа */
+        .letter-signature {
+            margin-top: clamp(28px, 5vw, 42px);
+            padding-right: clamp(72px, 14vw, 108px);
+            font-family: 'Marck Script', cursive;
+            font-size: clamp(23px, 3.4vw, 30px);
+            line-height: 1.45;
+            color: #36221b;
+        }
+
+        /* Декоративная сургучная печать в правом нижнем углу открытого листа */
+        .paper-wax-seal {
+            position: absolute;
+            bottom: clamp(20px, 4vw, 34px);
+            right: clamp(20px, 4vw, 36px);
+            width: clamp(62px, 11vw, 80px);
+            height: clamp(62px, 11vw, 80px);
+            pointer-events: none;
+            filter: drop-shadow(0 8px 14px rgba(45, 8, 12, 0.42));
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+            }
+
+            .candle-aura,
+            #embers-canvas,
+            .envelope-stage {
+                display: none !important;
+            }
+
+            .letter-stage {
+                opacity: 1 !important;
+                transform: none !important;
+                padding: 0 !important;
+            }
+
+            .love-paper {
+                box-shadow: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="selection:bg-rose-900/15">
+
+    <!-- Мягкое свечение свечи на черном фоне -->
+    <div class="candle-aura" aria-hidden="true"></div>
+
+    <!-- Парящие золотистые огоньки -->
+    <canvas id="embers-canvas" aria-hidden="true"></canvas>
+
+    <!-- Общие градиенты для сургучной печати -->
+    <svg width="0" height="0" class="hidden" aria-hidden="true">
+        <defs>
+            <radialGradient id="crimsonWaxGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#bd2c3e" />
+                <stop offset="55%" stop-color="#871524" />
+                <stop offset="100%" stop-color="#4c0812" />
+            </radialGradient>
+            <radialGradient id="crimsonWaxInner" cx="65%" cy="70%" r="65%">
+                <stop offset="0%" stop-color="#a11c2d" />
+                <stop offset="100%" stop-color="#5b0a15" />
+            </radialGradient>
+        </defs>
+    </svg>
+
+    <!-- =====================================================================
+         1. ЗАПЕЧАТАННЫЙ КОНВЕРТ (Первое, что увидит получатель по ссылке)
+         ===================================================================== -->
+    <section id="envelope-stage" class="envelope-stage" aria-label="Запечатанный конверт">
+        <div class="envelope-card">
+            <div class="paper-grain"></div>
+            <div class="envelope-border"></div>
+            <div class="envelope-flap-shadow"></div>
+            <div class="envelope-flap"></div>
+
+            <!-- КОМУ АДРЕСОВАНО ПИСЬМО (Отредактируйте имя на конверте ниже) -->
+            <p class="relative z-10 font-['Playfair_Display'] italic text-xl sm:text-2xl text-[#2a1d17] mt-10 mb-1">
+                Для самой любимой
+            </p>
+            <p class="relative z-10 font-['Cormorant_Garamond'] italic text-sm sm:text-base text-[#7a6052] mb-2">
+                Лично в руки
+            </p>
+
+            <!-- Кнопка-печать для открытия письма -->
+            <button type="button" id="open-seal-btn" class="wax-seal-trigger"
+                aria-label="Нажмите на печать, чтобы открыть письмо">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path
+                        d="M50 4 C62 3, 73 9, 82 17 C91 25, 96 37, 95 50 C96 63, 90 75, 81 83 C72 91, 61 96, 49 95 C37 96, 25 91, 17 82 C9 73, 4 62, 5 49 C4 36, 9 24, 18 16 C27 8, 38 3, 50 4 Z"
+                        fill="url(#crimsonWaxGrad)" />
+                    <circle cx="50" cy="50" r="34" fill="url(#crimsonWaxInner)" stroke="#c94657" stroke-width="1.2"
+                        stroke-opacity="0.45" />
+                    <circle cx="50" cy="50" r="30" fill="none" stroke="#3a050b" stroke-width="1" stroke-opacity="0.6" />
+                    <path
+                        d="M50 66 C50 66, 33 54, 33 43 C33 37.5, 37.5 34, 42.5 34 C46 34, 48.8 36, 50 38.5 C51.2 36, 54 34, 57.5 34 C62.5 34, 67 37.5, 67 43 C67 54, 50 66, 50 66 Z"
+                        fill="#610a16" stroke="#d85b6b" stroke-width="0.9" stroke-opacity="0.5" />
+                </svg>
+            </button>
+
+            <span
+                class="relative z-10 font-['Cormorant_Garamond'] italic text-xs sm:text-sm text-[#8a6f60] tracking-wide">
+                Коснись печати, чтобы открыть
+            </span>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. САМО ПИСЬМО (Появляется после нажатия на сургучную печать)
+         ===================================================================== -->
+    <main id="letter-stage" class="letter-stage">
+        <article class="love-paper" aria-label="Текст письма">
+            <div class="paper-grain"></div>
+            <div class="paper-frame"></div>
+
+            <!-- Четыре винтажных угловых вензеля -->
+            <svg class="corner-flourish corner-tl" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                stroke-width="1.4" aria-hidden="true">
+                <path
+                    d="M4 44 C4 20, 20 4, 44 4 M10 34 C10 18, 18 10, 34 10 M4 4 C14 4, 18 10, 14 16 C10 21, 4 17, 4 10" />
+                <circle cx="22" cy="22" r="1.5" fill="currentColor" />
+            </svg>
+            <svg class="corner-flourish corner-tr" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                stroke-width="1.4" aria-hidden="true">
+                <path
+                    d="M4 44 C4 20, 20 4, 44 4 M10 34 C10 18, 18 10, 34 10 M4 4 C14 4, 18 10, 14 16 C10 21, 4 17, 4 10" />
+                <circle cx="22" cy="22" r="1.5" fill="currentColor" />
+            </svg>
+            <svg class="corner-flourish corner-bl" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                stroke-width="1.4" aria-hidden="true">
+                <path
+                    d="M4 44 C4 20, 20 4, 44 4 M10 34 C10 18, 18 10, 34 10 M4 4 C14 4, 18 10, 14 16 C10 21, 4 17, 4 10" />
+                <circle cx="22" cy="22" r="1.5" fill="currentColor" />
+            </svg>
+            <svg class="corner-flourish corner-br" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+                stroke-width="1.4" aria-hidden="true">
+                <path
+                    d="M4 44 C4 20, 20 4, 44 4 M10 34 C10 18, 18 10, 34 10 M4 4 C14 4, 18 10, 14 16 C10 21, 4 17, 4 10" />
+                <circle cx="22" cy="22" r="1.5" fill="currentColor" />
+            </svg>
+
+            <!-- ===============================================================
+                 ЗДЕСЬ ВПИШИТЕ ВАШ ТЕКСТ ПИСЬМА ПЕРЕД ЗАГРУЗКОЙ НА ХОСТИНГ
+                 =============================================================== -->
+
+            <!-- 1. ДАТА И ГОРОД -->
+            <header class="letter-date">
+                14 декабря 2026
+            </header>
+
+            <!-- 2. ОБРАЩЕНИЕ -->
+            <h1 class="letter-greeting">
+                Моей мини принцессе
+            </h1>
+
+            <!-- 3. ОСНОВНОЙ ТЕКСТ ПИСЬМА (Каждый абзац в теге <p>...</p>) -->
+            <div class="letter-body">
+                <p>
+                    Я пишу это письмо не на бумаге, а на компьютере, ведь ты знаешь, насколько мой почерк плох, и я
+                    стесняюсь. Я видел, как ты хочешь письмо от руки, — считай, что это тоже от руки).
+                </p>
+                <p>
+                    Так, я хотел просто написать, как сильно люблю тебя, прям очень-очень сильно, и боюсь потерять Тебя.
+                </p>
+                <p>
+                    Я благодарен за каждую минуту, проведенную с тобой. Твоя улыбка пробуждает во мне чувства счастья и
+                    безграничного восхищения. Твоё присутствие рассеивает все мои трудности и проблемы, заставляет меня
+                    ощущать себя самим собой.
+                </p>
+                <p>И странно: я каждый день ною тебе о своей жизни, и ты до сих пор любишь меня. Я уж не такой красивый
+                    и сильный, но ты любишь меня таким, какой я есть, и я это ценю. С каждым днем я понимаю, что моя
+                    любовь к тебе только усиливается и растет. Никогда не сомневаясь, я буду рядом с тобой, с
+                    готовностью пойти на любые жертвы и преодолеть любые трудности ради твоего счастья. Ты особенная
+                    девушка, которую я хочу видеть рядом всю жизнь. Я с нетерпением жду каждой нашей встречи.</p>
+
+                    <p>Двумя словами: я люблю тебя и боюсь тебя потерять).</p>
+            </div>
+
+            <!-- 4. ПОДПИСЬ ВНИЗУ -->
+            <footer class="letter-signature">
+                С любовью, навсегда твой Печень
+            </footer>
+
+            <!-- =============================================================== -->
+
+            <!-- Сургучная печать в правом нижнем углу листа -->
+            <div class="paper-wax-seal" aria-hidden="true">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path
+                        d="M50 4 C62 3, 73 9, 82 17 C91 25, 96 37, 95 50 C96 63, 90 75, 81 83 C72 91, 61 96, 49 95 C37 96, 25 91, 17 82 C9 73, 4 62, 5 49 C4 36, 9 24, 18 16 C27 8, 38 3, 50 4 Z"
+                        fill="url(#crimsonWaxGrad)" />
+                    <circle cx="50" cy="50" r="34" fill="url(#crimsonWaxInner)" stroke="#c94657" stroke-width="1.2"
+                        stroke-opacity="0.45" />
+                    <circle cx="50" cy="50" r="30" fill="none" stroke="#3a050b" stroke-width="1" stroke-opacity="0.6" />
+                    <path
+                        d="M50 66 C50 66, 33 54, 33 43 C33 37.5, 37.5 34, 42.5 34 C46 34, 48.8 36, 50 38.5 C51.2 36, 54 34, 57.5 34 C62.5 34, 67 37.5, 67 43 C67 54, 50 66, 50 66 Z"
+                        fill="#610a16" stroke="#d85b6b" stroke-width="0.9" stroke-opacity="0.5" />
+                </svg>
+            </div>
+        </article>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const envelopeStage = document.getElementById('envelope-stage');
+            const letterStage = document.getElementById('letter-stage');
+            const openSealBtn = document.getElementById('open-seal-btn');
+
+            // Плавное открытие конверта при нажатии на сургучную печать
+            function openLetter() {
+                envelopeStage.classList.add('is-opened');
+                letterStage.classList.add('is-visible');
+            }
+
+            openSealBtn.addEventListener('click', openLetter);
+
+            // Анимация парящих золотистых искр на черном фоне
+            const canvas = document.getElementById('embers-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            function initParticles() {
+                const count = window.innerWidth < 640 ? 22 : 42;
+                particles = Array.from({ length: count }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2.1 + 0.6,
+                    speedY: -(Math.random() * 0.26 + 0.07),
+                    speedX: (Math.random() - 0.5) * 0.2,
+                    alpha: Math.random() * 0.55 + 0.15,
+                    pulse: Math.random() * Math.PI * 2
+                }));
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                for (const p of particles) {
+                    p.x += p.speedX + Math.sin(p.pulse) * 0.12;
+                    p.y += p.speedY;
+                    p.pulse += 0.018;
+
+                    if (p.y < -10) {
+                        p.y = canvas.height + 10;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    if (p.x < -10) p.x = canvas.width + 10;
+                    if (p.x > canvas.width + 10) p.x = -10;
+
+                    const currentAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.pulse));
+                    const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 3);
+                    gradient.addColorStop(0, `rgba(255, 204, 145, ${currentAlpha})`);
+                    gradient.addColorStop(0.5, `rgba(226, 128, 92, ${currentAlpha * 0.45})`);
+                    gradient.addColorStop(1, 'rgba(226, 128, 92, 0)');
+
+                    ctx.beginPath();
+                    ctx.fillStyle = gradient;
+                    ctx.arc(p.x, p.y, p.radius * 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(animateParticles);
+            }
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+        });
+    </script>
+</body>
+
+</html>
